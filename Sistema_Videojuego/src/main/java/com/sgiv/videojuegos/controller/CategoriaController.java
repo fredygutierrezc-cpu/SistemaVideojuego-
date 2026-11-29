@@ -3,7 +3,10 @@ package com.sgiv.videojuegos.controller;
 
 import com.sgiv.videojuegos.model.Categoria;
 import com.sgiv.videojuegos.schemas.CategoriaDTO;
+import com.sgiv.videojuegos.schemas.CategoriaRequestDTO;
 import com.sgiv.videojuegos.service.CategoriaService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,13 +52,13 @@ public class CategoriaController {
                 CategoriaDTO.fromEntity(categoria));
     }
 
-    // POST: Registrar categoria
+    // POST: Registrar categoria con validacion
     @PostMapping
     public ResponseEntity<CategoriaDTO> registrar(
-            @RequestBody Categoria categoria) {
+            @Valid @RequestBody CategoriaRequestDTO request) {
 
         Categoria nueva =
-                categoriaService.registrar(categoria);
+                categoriaService.registrar(request.toEntity());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

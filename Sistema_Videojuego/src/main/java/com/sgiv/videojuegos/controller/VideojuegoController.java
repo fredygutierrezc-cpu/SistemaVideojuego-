@@ -4,7 +4,10 @@ package com.sgiv.videojuegos.controller;
 import com.sgiv.videojuegos.model.Videojuego;
 import com.sgiv.videojuegos.enums.EstadoProducto;
 import com.sgiv.videojuegos.schemas.VideojuegoDTO;
+import com.sgiv.videojuegos.schemas.VideojuegoRequestDTO;
 import com.sgiv.videojuegos.service.VideojuegoService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,27 +48,28 @@ public class VideojuegoController {
                 VideojuegoDTO.fromEntity(videojuego));
     }
 
-    // POST: Registrar videojuego
+    // POST: Registrar videojuego con validacion
     @PostMapping
     public ResponseEntity<VideojuegoDTO> registrar(
-            @RequestBody Videojuego videojuego) {
+            @Valid @RequestBody VideojuegoRequestDTO request) {
 
         Videojuego nuevo =
-                videojuegoService.registrar(videojuego);
+                videojuegoService.registrar(request.toEntity());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(VideojuegoDTO.fromEntity(nuevo));
     }
 
-    // PUT: Actualizar videojuego
+    // PUT: Actualizar videojuego con validacion
     @PutMapping("/{id}")
     public ResponseEntity<VideojuegoDTO> actualizar(
             @PathVariable Integer id,
-            @RequestBody Videojuego videojuego) {
+            @Valid @RequestBody VideojuegoRequestDTO request) {
 
         Videojuego actualizado =
-                videojuegoService.actualizar(id, videojuego);
+                videojuegoService.actualizar(
+                        id, request.toEntity());
 
         return ResponseEntity.ok(
                 VideojuegoDTO.fromEntity(actualizado));
@@ -130,7 +134,7 @@ public class VideojuegoController {
                         videojuegoService.listarStockBajo()));
     }
 
-    // Metodo auxiliar para convertir entidades a DTOs
+    // Convertir entidades JPA a DTOs de salida
     private List<VideojuegoDTO> convertirLista(
             List<Videojuego> videojuegos) {
 
