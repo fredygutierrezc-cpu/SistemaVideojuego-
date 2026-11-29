@@ -3,6 +3,7 @@ package com.sgiv.videojuegos.controller;
 
 import com.sgiv.videojuegos.model.Videojuego;
 import com.sgiv.videojuegos.enums.EstadoProducto;
+import com.sgiv.videojuegos.schemas.VideojuegoDTO;
 import com.sgiv.videojuegos.service.VideojuegoService;
 
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/videojuegos")
@@ -19,29 +21,33 @@ public class VideojuegoController {
 
     public VideojuegoController(
             VideojuegoService videojuegoService) {
+
         this.videojuegoService = videojuegoService;
     }
 
     // GET: Listar videojuegos
     @GetMapping
-    public ResponseEntity<List<Videojuego>> listar() {
+    public ResponseEntity<List<VideojuegoDTO>> listar() {
 
         return ResponseEntity.ok(
-                videojuegoService.listar());
+                convertirLista(videojuegoService.listar()));
     }
 
     // GET: Buscar videojuego por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Videojuego> buscarPorId(
+    public ResponseEntity<VideojuegoDTO> buscarPorId(
             @PathVariable Integer id) {
 
+        Videojuego videojuego =
+                videojuegoService.buscarPorId(id);
+
         return ResponseEntity.ok(
-                videojuegoService.buscarPorId(id));
+                VideojuegoDTO.fromEntity(videojuego));
     }
 
     // POST: Registrar videojuego
     @PostMapping
-    public ResponseEntity<Videojuego> registrar(
+    public ResponseEntity<VideojuegoDTO> registrar(
             @RequestBody Videojuego videojuego) {
 
         Videojuego nuevo =
@@ -49,17 +55,20 @@ public class VideojuegoController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(nuevo);
+                .body(VideojuegoDTO.fromEntity(nuevo));
     }
 
     // PUT: Actualizar videojuego
     @PutMapping("/{id}")
-    public ResponseEntity<Videojuego> actualizar(
+    public ResponseEntity<VideojuegoDTO> actualizar(
             @PathVariable Integer id,
             @RequestBody Videojuego videojuego) {
 
+        Videojuego actualizado =
+                videojuegoService.actualizar(id, videojuego);
+
         return ResponseEntity.ok(
-                videojuegoService.actualizar(id, videojuego));
+                VideojuegoDTO.fromEntity(actualizado));
     }
 
     // DELETE: Eliminar videojuego
@@ -74,45 +83,61 @@ public class VideojuegoController {
 
     // GET: Buscar por titulo
     @GetMapping("/buscar")
-    public ResponseEntity<List<Videojuego>> buscarPorTitulo(
+    public ResponseEntity<List<VideojuegoDTO>> buscarPorTitulo(
             @RequestParam String titulo) {
 
         return ResponseEntity.ok(
-                videojuegoService.buscarPorTitulo(titulo));
+                convertirLista(
+                        videojuegoService.buscarPorTitulo(titulo)));
     }
 
     // GET: Filtrar por plataforma
     @GetMapping("/plataforma/{plataforma}")
-    public ResponseEntity<List<Videojuego>> filtrarPorPlataforma(
+    public ResponseEntity<List<VideojuegoDTO>> filtrarPorPlataforma(
             @PathVariable String plataforma) {
 
         return ResponseEntity.ok(
-                videojuegoService.filtrarPorPlataforma(plataforma));
+                convertirLista(
+                        videojuegoService.filtrarPorPlataforma(plataforma)));
     }
 
     // GET: Filtrar por categoria
     @GetMapping("/categoria/{idCategoria}")
-    public ResponseEntity<List<Videojuego>> filtrarPorCategoria(
+    public ResponseEntity<List<VideojuegoDTO>> filtrarPorCategoria(
             @PathVariable Integer idCategoria) {
 
         return ResponseEntity.ok(
-                videojuegoService.filtrarPorCategoria(idCategoria));
+                convertirLista(
+                        videojuegoService.filtrarPorCategoria(idCategoria)));
     }
 
     // GET: Filtrar por estado
     @GetMapping("/estado/{estado}")
-    public ResponseEntity<List<Videojuego>> filtrarPorEstado(
+    public ResponseEntity<List<VideojuegoDTO>> filtrarPorEstado(
             @PathVariable EstadoProducto estado) {
 
         return ResponseEntity.ok(
-                videojuegoService.filtrarPorEstado(estado));
+                convertirLista(
+                        videojuegoService.filtrarPorEstado(estado)));
     }
 
     // GET: Consultar alertas de stock bajo
     @GetMapping("/alertas/stock-bajo")
-    public ResponseEntity<List<Videojuego>> listarStockBajo() {
+    public ResponseEntity<List<VideojuegoDTO>> listarStockBajo() {
 
         return ResponseEntity.ok(
-                videojuegoService.listarStockBajo());
+                convertirLista(
+                        videojuegoService.listarStockBajo()));
+    }
+
+    // Metodo auxiliar para convertir entidades a DTOs
+    private List<VideojuegoDTO> convertirLista(
+            List<Videojuego> videojuegos) {
+
+        return videojuegos
+                .stream()
+                .map(VideojuegoDTO::fromEntity)
+                .collect(Collectors.toList());
     }
 }
+
