@@ -106,7 +106,48 @@ public class GlobalExceptionHandler {
                 request,
                 Map.of());
     }
+    
+    // Recursos que no existen
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> manejarRecursoNoEncontrado(
+            ResourceNotFoundException ex,
+            HttpServletRequest request) {
 
+        return construirRespuesta(
+                HttpStatus.NOT_FOUND,
+                "Recurso no encontrado",
+                ex.getMessage(),
+                request,
+                Map.of());
+    }
+
+    // Conflictos y registros duplicados
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> manejarConflicto(
+            ConflictException ex,
+            HttpServletRequest request) {
+
+        return construirRespuesta(
+                HttpStatus.CONFLICT,
+                "Conflicto de datos",
+                ex.getMessage(),
+                request,
+                Map.of());
+    }
+
+    // Incumplimiento de reglas de negocio
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponse> manejarReglaNegocio(
+            BusinessException ex,
+            HttpServletRequest request) {
+
+        return construirRespuesta(
+                HttpStatus.BAD_REQUEST,
+                "Error de negocio",
+                ex.getMessage(),
+                request,
+                Map.of());
+    }
     // Errores inesperados del servidor
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> manejarErrorGeneral(
