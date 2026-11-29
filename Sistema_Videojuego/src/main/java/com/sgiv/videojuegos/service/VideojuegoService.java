@@ -6,6 +6,9 @@ import com.sgiv.videojuegos.model.Categoria;
 import com.sgiv.videojuegos.enums.EstadoProducto;
 import com.sgiv.videojuegos.repository.VideojuegoRepository;
 
+import com.sgiv.videojuegos.exception.ResourceNotFoundException;
+import com.sgiv.videojuegos.exception.BusinessException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,16 +30,19 @@ public class VideojuegoService {
         this.categoriaService = categoriaService;
     }
 
-    // Listar videojuegos
+    // Listar todos los videojuegos
     public List<Videojuego> listar() {
+
         return videojuegoRepository.findAll();
     }
 
     // Buscar videojuego por ID
     public Videojuego buscarPorId(Integer id) {
+
         return videojuegoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Videojuego no encontrado: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Videojuego no encontrado: " + id));
     }
 
     // Registrar videojuego
@@ -57,7 +63,8 @@ public class VideojuegoService {
     // Actualizar videojuego
     @Transactional
     public Videojuego actualizar(
-            Integer id, Videojuego datos) {
+            Integer id,
+            Videojuego datos) {
 
         Videojuego existente = buscarPorId(id);
 
@@ -91,13 +98,14 @@ public class VideojuegoService {
         videojuegoRepository.delete(videojuego);
     }
 
-    // Buscar por titulo
+    // Buscar videojuegos por titulo
     public List<Videojuego> buscarPorTitulo(String titulo) {
+
         return videojuegoRepository
                 .findByTituloContainingIgnoreCase(titulo);
     }
 
-    // Filtrar por plataforma
+    // Filtrar videojuegos por plataforma
     public List<Videojuego> filtrarPorPlataforma(
             String plataforma) {
 
@@ -105,7 +113,7 @@ public class VideojuegoService {
                 .findByPlataformaIgnoreCase(plataforma);
     }
 
-    // Filtrar por categoria
+    // Filtrar videojuegos por categoria
     public List<Videojuego> filtrarPorCategoria(
             Integer idCategoria) {
 
@@ -115,105 +123,126 @@ public class VideojuegoService {
                 .findByCategoria_IdCategoria(idCategoria);
     }
 
-    // Filtrar por estado
+    // Filtrar videojuegos por estado
     public List<Videojuego> filtrarPorEstado(
             EstadoProducto estado) {
 
         return videojuegoRepository.findByEstado(estado);
     }
 
-    // Consultar alertas de stock bajo
+    // Listar videojuegos con stock bajo
     public List<Videojuego> listarStockBajo() {
+
         return videojuegoRepository
                 .findVideojuegosConStockBajo();
     }
 
-    // Validaciones del negocio
+    // Validaciones de negocio
     private void validarVideojuego(Videojuego videojuego) {
 
-        if (videojuego.getTitulo() == null ||
-                videojuego.getTitulo().isBlank()) {
-            throw new RuntimeException(
+        if (videojuego.getTitulo() == null
+                || videojuego.getTitulo().isBlank()) {
+
+            throw new BusinessException(
                     "El titulo es obligatorio");
         }
 
         if (videojuego.getTitulo().length() > 120) {
-            throw new RuntimeException(
-                    "El titulo no debe superar 120 caracteres");
+
+            throw new BusinessException(
+                    "El titulo no debe superar los 120 caracteres");
         }
 
-        if (videojuego.getPlataforma() == null ||
-                videojuego.getPlataforma().isBlank()) {
-            throw new RuntimeException(
+        if (videojuego.getPlataforma() == null
+                || videojuego.getPlataforma().isBlank()) {
+
+            throw new BusinessException(
                     "La plataforma es obligatoria");
         }
 
         if (videojuego.getPlataforma().length() > 60) {
-            throw new RuntimeException(
-                    "La plataforma no debe superar 60 caracteres");
+
+            throw new BusinessException(
+                    "La plataforma no debe superar los 60 caracteres");
         }
 
-        if (videojuego.getDesarrollador() != null &&
-                videojuego.getDesarrollador().length() > 100) {
-            throw new RuntimeException(
-                    "El desarrollador no debe superar 100 caracteres");
+        if (videojuego.getDesarrollador() != null
+                && videojuego.getDesarrollador().length() > 100) {
+
+            throw new BusinessException(
+                    "El desarrollador no debe superar los 100 caracteres");
         }
 
-        if (videojuego.getAnioLanzamiento() != null &&
-                (videojuego.getAnioLanzamiento() < 1970 ||
-                 videojuego.getAnioLanzamiento() > 2100)) {
-            throw new RuntimeException(
-                    "El anio de lanzamiento no es valido");
+        if (videojuego.getAnioLanzamiento() != null
+                && (videojuego.getAnioLanzamiento() < 1970
+                || videojuego.getAnioLanzamiento() > 2100)) {
+
+            throw new BusinessException(
+                    "El anio de lanzamiento debe estar entre 1970 y 2100");
         }
 
-        if (videojuego.getPrecioCompra() == null ||
-                videojuego.getPrecioCompra()
+        if (videojuego.getPrecioCompra() == null
+                || videojuego.getPrecioCompra()
                         .compareTo(BigDecimal.ZERO) < 0) {
-            throw new RuntimeException(
-                    "El precio de compra no es valido");
+
+            throw new BusinessException(
+                    "El precio de compra no puede ser negativo");
         }
 
-        if (videojuego.getPrecioVenta() == null ||
-                videojuego.getPrecioVenta()
+        if (videojuego.getPrecioVenta() == null
+                || videojuego.getPrecioVenta()
                         .compareTo(BigDecimal.ZERO) < 0) {
-            throw new RuntimeException(
-                    "El precio de venta no es valido");
+
+            throw new BusinessException(
+                    "El precio de venta no puede ser negativo");
         }
 
-        if (videojuego.getStockActual() == null ||
-                videojuego.getStockActual() < 0) {
-            throw new RuntimeException(
+        if (videojuego.getStockActual() == null
+                || videojuego.getStockActual() < 0) {
+
+            throw new BusinessException(
                     "El stock actual no puede ser negativo");
         }
 
-        if (videojuego.getStockMinimo() == null ||
-                videojuego.getStockMaximo() == null ||
-                videojuego.getStockMinimo() < 0 ||
-                videojuego.getStockMaximo() < 0) {
-            throw new RuntimeException(
-                    "Los limites de stock no son validos");
+        if (videojuego.getStockMinimo() == null
+                || videojuego.getStockMinimo() < 0) {
+
+            throw new BusinessException(
+                    "El stock minimo no puede ser negativo");
         }
 
-        if (videojuego.getStockMinimo() >
-                videojuego.getStockMaximo()) {
-            throw new RuntimeException(
-                    "El stock minimo no puede superar al maximo");
+        if (videojuego.getStockMaximo() == null
+                || videojuego.getStockMaximo() < 0) {
+
+            throw new BusinessException(
+                    "El stock maximo no puede ser negativo");
+        }
+
+        if (videojuego.getStockMinimo()
+                > videojuego.getStockMaximo()) {
+
+            throw new BusinessException(
+                    "El stock minimo no puede superar al stock maximo");
         }
 
         if (videojuego.getClasificacion() == null) {
-            throw new RuntimeException(
+
+            throw new BusinessException(
                     "La clasificacion es obligatoria");
         }
 
         if (videojuego.getEstado() == null) {
-            throw new RuntimeException(
+
+            throw new BusinessException(
                     "El estado es obligatorio");
         }
 
-        if (videojuego.getCategoria() == null ||
-                videojuego.getCategoria().getIdCategoria() == null) {
-            throw new RuntimeException(
+        if (videojuego.getCategoria() == null
+                || videojuego.getCategoria().getIdCategoria() == null) {
+
+            throw new BusinessException(
                     "Debe seleccionar una categoria");
         }
     }
 }
+

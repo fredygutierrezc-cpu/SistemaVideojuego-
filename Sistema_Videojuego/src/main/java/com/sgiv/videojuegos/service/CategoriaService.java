@@ -4,6 +4,10 @@ package com.sgiv.videojuegos.service;
 import com.sgiv.videojuegos.model.Categoria;
 import com.sgiv.videojuegos.repository.CategoriaRepository;
 
+import com.sgiv.videojuegos.exception.ResourceNotFoundException;
+import com.sgiv.videojuegos.exception.ConflictException;
+import com.sgiv.videojuegos.exception.BusinessException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,40 +21,47 @@ public class CategoriaService {
 
     public CategoriaService(
             CategoriaRepository categoriaRepository) {
+
         this.categoriaRepository = categoriaRepository;
     }
 
     // Listar todas las categorias
     public List<Categoria> listar() {
+
         return categoriaRepository.findAll();
     }
 
     // Buscar categoria por ID
     public Categoria buscarPorId(Integer id) {
+
         return categoriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Categoria no encontrada: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Categoria no encontrada: " + id));
     }
 
-    // Registrar una categoria
+    // Registrar una nueva categoria
     @Transactional
     public Categoria registrar(Categoria categoria) {
 
-        if (categoria.getNombre() == null ||
-                categoria.getNombre().isBlank()) {
-            throw new RuntimeException(
+        if (categoria.getNombre() == null
+                || categoria.getNombre().isBlank()) {
+
+            throw new BusinessException(
                     "El nombre de la categoria es obligatorio");
         }
 
         String nombre = categoria.getNombre().trim();
 
         if (nombre.length() > 60) {
-            throw new RuntimeException(
+
+            throw new BusinessException(
                     "El nombre no debe superar los 60 caracteres");
         }
 
         if (categoriaRepository.existsByNombreIgnoreCase(nombre)) {
-            throw new RuntimeException(
+
+            throw new ConflictException(
                     "La categoria ya existe: " + nombre);
         }
 
