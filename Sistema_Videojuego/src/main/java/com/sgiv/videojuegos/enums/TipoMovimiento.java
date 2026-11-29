@@ -1,5 +1,10 @@
+
 package com.sgiv.videojuegos.enums;
 
-public class TipoMovimiento {
-
+public enum TipoMovimiento {
+    ENTRADA,
+    SALIDA,
+    TRASLADO,
+    DEVOLUCION,
+    AJUSTE
 }

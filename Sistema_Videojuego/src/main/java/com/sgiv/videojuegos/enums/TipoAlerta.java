@@ -1,5 +1,9 @@
+
 package com.sgiv.videojuegos.enums;
 
-public class TipoAlerta {
-
+public enum TipoAlerta {
+    STOCK_MINIMO,
+    STOCK_AGOTADO,
+    VENCIMIENTO,
+    EXCESO_STOCK
 }

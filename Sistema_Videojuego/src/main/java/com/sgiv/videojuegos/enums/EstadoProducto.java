@@ -1,5 +1,9 @@
+
 package com.sgiv.videojuegos.enums;
 
-public class EstadoProducto {
-
+public enum EstadoProducto {
+    ACTIVO,
+    DESCONTINUADO,
+    AGOTADO,
+    SUSPENDIDO
 }

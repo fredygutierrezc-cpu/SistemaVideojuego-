@@ -1,5 +1,9 @@
+
 package com.sgiv.videojuegos.enums;
 
-public class ClasificacionEdad {
-
+public enum ClasificacionEdad {
+    TODOS,
+    TEEN,
+    MADURO,
+    ADULTOS
 }

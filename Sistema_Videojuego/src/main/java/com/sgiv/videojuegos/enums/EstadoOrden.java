@@ -1,5 +1,10 @@
+
 package com.sgiv.videojuegos.enums;
 
-public class EstadoOrden {
-
+public enum EstadoOrden {
+    BORRADOR,
+    APROBADA,
+    ENVIADA,
+    RECIBIDA,
+    CANCELADA
 }

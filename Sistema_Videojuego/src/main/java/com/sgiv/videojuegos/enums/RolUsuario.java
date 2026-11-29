@@ -1,7 +1,10 @@
+
 package com.sgiv.videojuegos.enums;
 
-public class RolUsuario {
-
-	public static RolUsuario ALMACENERO;
-
+public enum RolUsuario {
+    ADMINISTRADOR,
+    ALMACENERO,
+    SUPERVISOR,
+    AUDITOR
 }
+
